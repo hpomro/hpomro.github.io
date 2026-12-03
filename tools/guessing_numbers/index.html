@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>余りで数当てゲーム (0 〜 MAX_SAFE_INTEGER)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>余りで数当てゲーム</h1>
+    <p class="range-info">
+      対象範囲：<strong>0</strong> 以上 <strong>9,007,199,254,740,991</strong>（<code>Number.MAX_SAFE_INTEGER</code>）以下の整数
+    </p>
+
+    <section class="question-box" aria-label="質問入力">
+      <div class="field">
+        <label for="input-m">割る数 m（2以上の安全整数）</label>
+        <input type="text" id="input-m" inputmode="numeric" placeholder="例: 7" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="input-n">余り n（0以上 m以下の整数）</label>
+        <input type="text" id="input-n" inputmode="numeric" placeholder="例: 3" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button type="button" id="ask-btn">質問する（mで割った余りはn？）</button>
+        <button type="button" id="reset-btn" class="secondary-btn">リセット</button>
+      </div>
+    </section>
+
+    <!-- 目立つ結果表示欄 -->
+    <section id="result-banner" class="result-banner state-neutral" aria-live="polite">
+      <div class="result-label">判定結果</div>
+      <div id="result-text" class="result-text">m と n を入力して質問してください</div>
+      <div id="result-sub" class="result-sub">質問回数: 0回</div>
+    </section>
+
+    <section class="history-section">
+      <h2>質問履歴</h2>
+      <ul id="history-list" class="history-list">
+        <li class="history-empty">まだ質問はありません。</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
