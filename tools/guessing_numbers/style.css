@@ -24,6 +24,11 @@ h1 {
   font-size: 24px;
 }
 
+h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
 .range-info {
   margin: 0 0 24px;
   color: #475569;
@@ -34,6 +39,21 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.guess-box {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.guess-row {
+  display: flex;
+  gap: 12px;
+}
+
+.guess-row input[type="text"] {
+  flex: 1;
 }
 
 .field {
@@ -95,6 +115,16 @@ button:disabled {
   background-color: #1d4ed8;
 }
 
+.guess-btn {
+  background-color: #059669;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.guess-btn:hover:not(:disabled) {
+  background-color: #047857;
+}
+
 .secondary-btn {
   background-color: #e2e8f0;
   color: #1e293b;
@@ -107,7 +137,7 @@ button:disabled {
 /* 目立つ表示欄 */
 .result-banner {
   margin-top: 24px;
-  padding: 22px 20px;
+  padding: 24px 20px;
   border-radius: 10px;
   border: 3px solid #64748b;
   text-align: center;
@@ -135,6 +165,16 @@ button:disabled {
   font-weight: bold;
 }
 
+/* 正解時の「質問回数」をでかでかと表示 */
+.state-win .result-text {
+  font-size: 48px;
+  letter-spacing: 0.02em;
+}
+
+.state-win .result-sub {
+  font-size: 16px;
+}
+
 .state-neutral {
   background-color: #f8fafc;
   border-color: #94a3b8;
@@ -153,6 +193,22 @@ button:disabled {
   color: #7f1d1d;
 }
 
+.state-win {
+  background-color: #bbf7d0;
+  border-color: #15803d;
+  color: #052e16;
+}
+
+.state-fail {
+  background-color: #fecaca;
+  border-color: #b91c1c;
+  color: #450a0a;
+}
+
+.state-fail .result-text {
+  font-size: 42px;
+}
+
 .state-error {
   background-color: #fef3c7;
   border-color: #d97706;
@@ -167,11 +223,6 @@ button:disabled {
   margin-top: 28px;
   border-top: 1px solid #e2e8f0;
   padding-top: 20px;
-}
-
-.history-section h2 {
-  margin: 0 0 12px;
-  font-size: 17px;
 }
 
 .history-list {
