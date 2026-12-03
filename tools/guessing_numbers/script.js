@@ -1,60 +1,55 @@
 const MIN = 0;
-const MAX = Number.MAX_SAFE_INTEGER; // 9007199254740991
+const MAX = 65535;
+const NON_NEGATIVE_INT_REGEX = /^(0|[1-9]\d*)$/;
 
-let secretNumber = generateRandomSafeInteger(MIN, MAX);
+let secretNumber = generateRandomIntInRange(MIN, MAX);
 let questionCount = 0;
 
 /**
- * MIN 以上 MAX 以下のランダムな安全整数を生成する
+ * min 以上 max 以下のランダムな整数を生成する
  * @param {number} min
  * @param {number} max
  * @returns {number}
  */
-function generateRandomSafeInteger(min, max) {
-  // 0 〜 2^53 - 1 の範囲を一様に生成するため、53ビット乱数（0 〜 9007199254740991）を作る
-  // 上位21ビットを捨てて53ビットに収める
-  const randomBytes = new Uint8Array(8);
-  crypto.getRandomValues(randomBytes);
-
-  let value = 0;
-  for (let i = 0; i < randomBytes.length; i++) {
-    value = value * 256 + randomBytes[i];
+function generateRandomIntInRange(min, max) {
+  const span = max - min + 1;
+  const array = new Uint16Array(1);
+  crypto.getRandomValues(array);
+  // 65535 の場合は span が 65536 なので array[0] そのまま 0〜65535 の一様乱数になる
+  if (span === 65536) {
+    return min + array[0];
   }
+  return min + (array[0] % span);
+}
 
-  // 64ビット整数相当の値から下位53ビット相当の範囲へ丸める
-  const fiftyThreeBitMax = Number.MAX_SAFE_INTEGER + 1; // 2^53
-  const candidate = Math.floor((value / (256 ** 8)) * fiftyThreeBitMax);
-
-  if (candidate < min || candidate > max || !Number.isSafeInteger(candidate)) {
-    return min;
+/**
+ * 単一の入力値が非負整数（0 〜 MAX）か判定する
+ * @param {string} rawValue
+ * @returns {boolean}
+ */
+function isNonNegativeIntInRange(rawValue) {
+  const trimmed = rawValue.trim();
+  if (!NON_NEGATIVE_INT_REGEX.test(trimmed)) {
+    return false;
   }
-  return candidate;
+  const num = Number(trimmed);
+  return Number.isSafeInteger(num) && num >= MIN && num <= MAX;
 }
 
 /**
  * 入力値 m, n が以下の条件を満たすかどうかを判定する関数
- * - m は2以上の安全整数
- * - n は0以上m以下の安全整数
+ * - m は2以上の整数
+ * - n は0以上m以下の整数
  * @param {string} m
  * @param {string} n
  * @returns {boolean}
  */
 function check(m, n) {
-  const nonNegativeIntRegex = /^(0|[1-9]\d*)$/;
-  const trimmedM = m.trim();
-  const trimmedN = n.trim();
-
-  if (!nonNegativeIntRegex.test(trimmedM) || !nonNegativeIntRegex.test(trimmedN)) {
+  if (!isNonNegativeIntInRange(m) || !isNonNegativeIntInRange(n)) {
     return false;
   }
-
-  const numM = Number(trimmedM);
-  const numN = Number(trimmedN);
-
-  if (!Number.isSafeInteger(numM) || !Number.isSafeInteger(numN)) {
-    return false;
-  }
-
+  const numM = Number(m.trim());
+  const numN = Number(n.trim());
   return numM >= 2 && numN >= 0 && numN <= numM;
 }
 
@@ -76,6 +71,14 @@ function setBanner(stateClass, text, subText) {
   banner.className = `result-banner ${stateClass}`;
   resultText.textContent = text;
   resultSub.textContent = subText;
+}
+
+function clearHistoryAndInputs() {
+  document.getElementById("input-m").value = "";
+  document.getElementById("input-n").value = "";
+  document.getElementById("input-guess").value = "";
+  document.getElementById("history-list").innerHTML =
+    '<li class="history-empty">まだ質問はありません。</li>';
 }
 
 function appendHistory(index, m, n, isYes) {
@@ -107,7 +110,7 @@ function handleAsk() {
   if (!check(mInput, nInput)) {
     setBanner(
       "state-error",
-      "m（2以上の安全整数（オーバーフローしない範囲））と、0以上m以下の整数 n を正しく入力してください。",
+      "m（2以上の整数）と、0以上m以下の整数 n を正しく入力してください。",
       `質問回数: ${questionCount}回`
     );
     return;
@@ -135,23 +138,54 @@ function handleAsk() {
   }
 }
 
-function handleReset() {
-  secretNumber = generateRandomSafeInteger(MIN, MAX);
-  questionCount = 0;
+function handleGuess() {
+  const guessInput = document.getElementById("input-guess").value;
 
-  document.getElementById("input-m").value = "";
-  document.getElementById("input-n").value = "";
-  document.getElementById("history-list").innerHTML =
-    '<li class="history-empty">まだ質問はありません。</li>';
+  if (!isNonNegativeIntInRange(guessInput)) {
+    setBanner(
+      "state-error",
+      `答えには 0 〜 ${MAX} の非負整数を入力してください。`,
+      `質問回数: ${questionCount}回`
+    );
+    return;
+  }
+
+  const guessValue = Number(guessInput.trim());
+  const askedBeforeReset = questionCount;
+
+  if (guessValue === secretNumber) {
+    setBanner(
+      "state-win",
+      `質問回数 ${askedBeforeReset}回！`,
+      `正解です！秘密の数は ${secretNumber} でした。「リセット」で次のゲームを始められます。`
+    );
+  } else {
+    secretNumber = generateRandomIntInRange(MIN, MAX);
+    questionCount = 0;
+    clearHistoryAndInputs();
+
+    setBanner(
+      "state-fail",
+      "失敗...",
+      `入力した ${guessValue} は不正解でした。ゲームをリセットしました（質問回数: ${askedBeforeReset}回で終了）。`
+    );
+  }
+}
+
+function handleReset() {
+  secretNumber = generateRandomIntInRange(MIN, MAX);
+  questionCount = 0;
+  clearHistoryAndInputs();
 
   setBanner(
     "state-neutral",
     "m と n を入力して質問してください",
-    "新しい秘密の数を生成しました（0 〜 Number.MAX_SAFE_INTEGER）"
+    `新しい秘密の数を生成しました（0 〜 ${MAX}）`
   );
 }
 
 document.getElementById("ask-btn").addEventListener("click", handleAsk);
+document.getElementById("guess-btn").addEventListener("click", handleGuess);
 document.getElementById("reset-btn").addEventListener("click", handleReset);
 
 ["input-m", "input-n"].forEach((id) => {
@@ -160,4 +194,10 @@ document.getElementById("reset-btn").addEventListener("click", handleReset);
       handleAsk();
     }
   });
+});
+
+document.getElementById("input-guess").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    handleGuess();
+  }
 });
