@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>余りで数当てゲーム (0 〜 MAX_SAFE_INTEGER)</title>
+  <title>余りで数当てゲーム (0 〜 65535)</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="container">
     <h1>余りで数当てゲーム</h1>
     <p class="range-info">
-      対象範囲：<strong>0</strong> 以上 <strong>9,007,199,254,740,991</strong>（<code>Number.MAX_SAFE_INTEGER</code>）以下の整数
+      対象範囲：<strong>0</strong> 以上 <strong>65535</strong> 以下の整数
     </p>
 
     <section class="question-box" aria-label="質問入力">
+      <h2>1. 余りを質問する</h2>
       <div class="field">
-        <label for="input-m">割る数 m（2以上の安全整数）</label>
+        <label for="input-m">割る数 m（2以上の整数）</label>
         <input type="text" id="input-m" inputmode="numeric" placeholder="例: 7" autocomplete="off">
       </div>
       <div class="field">
@@ -25,6 +26,14 @@
       <div class="actions">
         <button type="button" id="ask-btn">質問する（mで割った余りはn？）</button>
         <button type="button" id="reset-btn" class="secondary-btn">リセット</button>
+      </div>
+    </section>
+
+    <section class="guess-box" aria-label="解答入力">
+      <h2>2. 答えを推測して回答する</h2>
+      <div class="guess-row">
+        <input type="text" id="input-guess" inputmode="numeric" placeholder="秘密の整数を入力（0〜65535）" autocomplete="off">
+        <button type="button" id="guess-btn" class="guess-btn">解答する</button>
       </div>
     </section>
 
